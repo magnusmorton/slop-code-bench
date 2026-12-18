@@ -230,7 +230,7 @@ def infer_problem(
             # Agent doesn't have custom Dockerfile, use environment base image
             image_name = env_spec.get_base_image()
     else:
-        image_name = None
+        image_name = ""
 
     run_spec = AgentRunSpec(
         seed=ctx.obj.seed,
@@ -240,7 +240,7 @@ def infer_problem(
         pass_policy=pass_policy,
         skip_evaluation=not evaluate,
         verbose=ctx.obj.verbosity > 0,
-        image=image_name,  # type: ignore[arg-type]
+        image=image_name,
     )
     agent = Agent.from_config(
         agent_config,

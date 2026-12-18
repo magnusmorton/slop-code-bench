@@ -143,6 +143,10 @@ class AgentConfigBase(BaseModel):
             return f"{self.type}-{self.version}-{env_name}"
         return f"{self.type}-{env_name}"
 
+    def get_docker_context(self) -> dict[str, Path]:
+        """Map extra paths in the agent build context to local sources."""
+        return {}
+
     def get_docker_file(
         self,
         base_image: str,
@@ -195,6 +199,9 @@ class Agent(ABC):
         pricing: Token pricing configuration for cost calculations
         verbose: Whether verbose logging is enabled
     """
+
+    # Agents with an external environment can restore it in setup() instead.
+    uses_resume_commands: ClassVar[bool] = True
 
     def __init__(
         self,

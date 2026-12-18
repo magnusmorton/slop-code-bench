@@ -1,0 +1,10 @@
+type: dogma
+version: "0.178.0"  # Codex CLI in the Docker image
+workflow: enforced
+proof_policy: best-effort
+timeout: 3600
+cost_limits:
+  cost_limit: 0
+  step_limit: 0
+  net_cost_limit: 0
+  max_retries: 0  # Dogma manages proof and implementation repairs.

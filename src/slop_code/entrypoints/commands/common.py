@@ -51,6 +51,7 @@ def build_agent_docker(
         client=client,
         image_name=agent_image_name,
         dockerfile=docker_file,
+        extra_arcs=agent_config.get_docker_context(),
         force_build=force_build,
     )
     client.close()

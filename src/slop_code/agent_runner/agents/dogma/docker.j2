@@ -1,0 +1,49 @@
+FROM {{ base_image }} AS dogma-builder
+USER agent
+WORKDIR /workspace
+COPY --chown=agent:agent Cargo.toml Cargo.lock ./
+COPY --chown=agent:agent src/ src/
+COPY --chown=agent:agent templates/ templates/
+RUN "$CARGO_HOME/bin/cargo" build --locked --release --bin dogma
+
+FROM {{ base_image }}
+USER root
+SHELL ["/bin/bash", "-e", "-o", "pipefail", "-c"]
+RUN apt-get update && apt-get install -y --no-install-recommends bubblewrap zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# The checker, proof parser, and differential runner all use the pinned
+# compiler directly at its Elan installation path.
+ENV ELAN_HOME=/opt/elan
+ENV LEAN_HOME="$ELAN_HOME/toolchains/leanprover--lean4---v4.35.0"
+ENV PATH="$LEAN_HOME/bin:$PATH"
+# Checksums from https://github.com/leanprover/lean4/releases/tag/v4.35.0
+RUN case "$(dpkg --print-architecture)" in \
+      amd64) archive=lean-4.35.0-linux.tar.zst; \
+             sha=7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d ;; \
+      arm64) archive=lean-4.35.0-linux_aarch64.tar.zst; \
+             sha=c8f0f8a3920e839718b1343e6781fd80a3e9b1024fbcd7078eb30f54e806b028 ;; \
+      *) echo "Unsupported Lean architecture" >&2; exit 1 ;; \
+    esac && \
+    curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.35.0/$archive" -o "/tmp/$archive" && \
+    echo "$sha  /tmp/$archive" | sha256sum -c - && \
+    mkdir -p "$LEAN_HOME" && \
+    tar --zstd -xf "/tmp/$archive" --strip-components=1 -C "$LEAN_HOME" && \
+    rm "/tmp/$archive" && ln -s "$ELAN_HOME" "$HOME/.elan"
+
+RUN ["npm", "install", "--global", "--prefix", "/usr/local", {{ ("@openai/codex@" ~ version) | tojson }}]
+
+ENV DOGMA_BIN=/usr/local/bin/dogma
+COPY --from=dogma-builder /workspace/target/release/dogma /usr/local/bin/dogma
+COPY benchmarks/ /opt/dogma/benchmarks/
+COPY skills/ /opt/dogma/skills/
+RUN chmod -R a+rX /opt/dogma
+
+USER agent
+WORKDIR /workspace
+RUN codex exec --help | grep -- --ephemeral && \
+    test "$(lean --short-version)" = 4.35.0 && test -x "$LEAN_HOME/bin/leanc" \
+    && dogma experimental check --help && dogma diff --help \
+    && python3 /opt/dogma/benchmarks/codex.py --help
+
+ENV PATH="/tmp/dogma-trial/venv/bin:$PATH"

@@ -37,6 +37,7 @@ Implementing a new agent? See:
 |-------|-------------|
 | [Claude Code](agents/claude-code.md) | Anthropic's Claude Code CLI agent |
 | [Codex](agents/codex.md) | OpenAI's Codex CLI agent |
+| [Dogma](agents/dogma.md) | Unattended Codex trials with optional Lean verification |
 | [MiniSWE](agents/miniswe.md) | Lightweight bash-based agent |
 | [OpenCode](agents/opencode.md) | OpenCode CLI agent |
 | [Gemini](agents/gemini.md) | Google's Gemini CLI agent |

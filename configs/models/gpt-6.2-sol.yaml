@@ -1,0 +1,4 @@
+internal_name: gpt-6.2-sol
+provider: openai
+# No verified rates configured. Token usage is tracked, dollar costs are zero.
+pricing: {}

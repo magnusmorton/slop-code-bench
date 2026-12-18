@@ -277,6 +277,7 @@ def build_image_from_str(
     image_name: str,
     dockerfile: str,
     *,
+    extra_arcs: dict[str, Path] | None = None,
     force_build: bool = False,
 ) -> Image:
     found_image = _find_image(image_name, client)
@@ -284,5 +285,5 @@ def build_image_from_str(
         logger.info("Found image and not forcing build")
         return found_image
 
-    context_tar = _make_docker_context(dockerfile)
+    context_tar = _make_docker_context(dockerfile, extra_arcs)
     return _build_image(image_name, client, context_tar)

@@ -1,0 +1,10 @@
+# Run all checkpoints of one problem using the existing Codex login.
+agent: dogma
+environment: docker-python3.12-uv
+prompt: just-solve
+model:
+  provider: codex_auth
+  name: gpt-6.2-sol
+thinking: medium
+problems:
+  - circuit_eval

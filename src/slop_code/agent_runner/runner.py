@@ -558,7 +558,8 @@ class AgentRunner:
             self._session.restore_from_snapshot_dir(
                 resume_info.last_snapshot_dir
             )
-            self._run_resume_commands()
+            if self.agent.uses_resume_commands:
+                self._run_resume_commands()
         else:
             self._session.materialize_assets()
 
